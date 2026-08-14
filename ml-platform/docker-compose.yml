@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: mlplatform-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/datasets:/app/datasets
+      - ./backend/saved_models:/app/saved_models
+      - ./backend/reports:/app/reports
+      - ./backend/charts:/app/charts
+      - ./backend/exports:/app/exports
+      - ./backend/logs:/app/logs
+    environment:
+      - ENV=development
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: mlplatform-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+    restart: unless-stopped
